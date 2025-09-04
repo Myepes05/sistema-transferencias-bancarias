@@ -16,7 +16,7 @@ class MoneyTransferService
 
     # Convertir monto ingresado a centavos
     raw_amount = @params[:amount]
-    amount_cents = raw_amount.present? ? (raw_amount.to_f * 100).to_i : nil
+    amount_cents = raw_amount.present? && raw_amount =~ /\A\d+(\.\d{1,2})?\z/ ? (raw_amount.to_f * 100).to_i : nil
 
     begin
       ActiveRecord::Base.transaction do
@@ -31,6 +31,10 @@ class MoneyTransferService
 
         unless raw_amount
           raise StandardError, "No se ingresó un monto"
+        end
+
+        unless raw_amount =~ /\A\d+(\.\d{1,2})?\z/
+          raise StandardError, "Se ingresó un monto inválido"
         end
 
         unless from_account != to_account
